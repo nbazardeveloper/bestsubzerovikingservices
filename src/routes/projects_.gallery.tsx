@@ -64,6 +64,10 @@ function GalleryPage() {
             <ArrowLeft className="h-4 w-4" aria-hidden /> Back to projects
           </Link>
 
+          <h1 className="mt-6 text-4xl font-semibold tracking-tight md:text-5xl">
+            Project photo <span className="text-accent">gallery</span>
+          </h1>
+
           <div className="mt-6 flex flex-wrap gap-2">
             <Button
               size="sm"
