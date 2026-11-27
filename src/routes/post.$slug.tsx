@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { getBlogPostBySlug, listServices } from "@/lib/site.functions";
 import { buildTitle, buildMetaDescription, absUrl, DEFAULT_OG_IMAGE, ORG_ID } from "@/lib/seo";
+import { servicesForPost } from "@/lib/related-content";
 import { FinalCta } from "@/components/site/FinalCta";
 
 // A paragraph entry is treated as a subheading (not body copy) when it's
@@ -71,11 +72,7 @@ export const Route = createFileRoute("/post/$slug")({
 
 function PostDetail() {
   const { post, services } = Route.useLoaderData();
-  // Services for the brands this article is about (matched on title/slug).
-  const text = `${post.title} ${post.slug}`.toLowerCase();
-  const relatedServices = services
-    .filter((s) => s.brands.some((b) => text.includes(b.toLowerCase())))
-    .slice(0, 4);
+  const relatedServices = servicesForPost(post, services);
 
   return (
     <div>
@@ -143,7 +140,13 @@ function PostDetail() {
             ))}
           </ul>
         </section>
-      ) : null}
+      ) : (
+        <section className="mx-auto max-w-3xl px-4 pb-10 md:px-8">
+          <Link to="/services" className="text-accent hover:underline">
+            Browse all repair services →
+          </Link>
+        </section>
+      )}
 
       <FinalCta
         heading="Ready to book a diagnostic?"

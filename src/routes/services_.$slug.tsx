@@ -11,6 +11,7 @@ import {
   getSiteSettings,
 } from "@/lib/site.functions";
 import { buildTitle, buildMetaDescription, absUrl, DEFAULT_OG_IMAGE, ORG_ID } from "@/lib/seo";
+import { guidesForService } from "@/lib/related-content";
 import { FinalCta } from "@/components/site/FinalCta";
 
 const AREAS = [
@@ -119,12 +120,7 @@ function ServiceDetail() {
   const related = all
     .filter((s) => s.slug !== service.slug && s.category === service.category)
     .slice(0, 3);
-  // Guides that mention one of this service's brands in their title/slug.
-  const guides = posts
-    .filter((p) =>
-      service.brands.some((b) => `${p.title} ${p.slug}`.toLowerCase().includes(b.toLowerCase())),
-    )
-    .slice(0, 3);
+  const guides = guidesForService(service.slug, posts);
   const phone = settings?.phone ?? "+1 (888) 702-8565";
   const telHref = `tel:${phone.replace(/[^+\d]/g, "")}`;
 
@@ -243,7 +239,7 @@ function ServiceDetail() {
           <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
             Related <span className="text-accent">guides</span>
           </h2>
-          <ul className="mt-6 grid gap-3 md:grid-cols-3">
+          <ul className="mt-6 grid gap-3 md:grid-cols-2">
             {guides.map((g) => (
               <li key={g.slug}>
                 <Link
