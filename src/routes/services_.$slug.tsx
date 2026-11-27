@@ -4,8 +4,13 @@ import { Phone, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ImagePlaceholder } from "@/components/site/ImagePlaceholder";
-import { getServiceBySlug, listServices, getSiteSettings } from "@/lib/site.functions";
-import { buildTitle, buildMetaDescription, absUrl, DEFAULT_OG_IMAGE } from "@/lib/seo";
+import {
+  getServiceBySlug,
+  listServices,
+  listBlogPosts,
+  getSiteSettings,
+} from "@/lib/site.functions";
+import { buildTitle, buildMetaDescription, absUrl, DEFAULT_OG_IMAGE, ORG_ID } from "@/lib/seo";
 import { FinalCta } from "@/components/site/FinalCta";
 
 const AREAS = [
@@ -37,7 +42,8 @@ export const Route = createFileRoute("/services_/$slug")({
       queryKey: ["services"],
       queryFn: () => listServices(),
     });
-    return { service };
+    const posts = await listBlogPosts();
+    return { service, posts };
   },
   head: ({ loaderData }) => {
     if (!loaderData?.service) {
@@ -63,14 +69,12 @@ export const Route = createFileRoute("/services_/$slug")({
           children: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Service",
+            "@id": `${absUrl(`/services/${s.slug}`)}#service`,
+            url: absUrl(`/services/${s.slug}`),
             name: s.title,
             serviceType: s.category,
             description: s.description,
-            provider: {
-              "@type": "LocalBusiness",
-              name: "Best Sub-Zero & Viking Service",
-              telephone: "+1-888-702-8565",
-            },
+            provider: { "@id": ORG_ID },
             areaServed: AREAS,
             brand: s.brands.map((b) => ({ "@type": "Brand", name: b })),
           }),
@@ -100,6 +104,7 @@ export const Route = createFileRoute("/services_/$slug")({
 
 function ServiceDetail() {
   const { slug } = Route.useParams();
+  const { posts } = Route.useLoaderData();
   const { data: service } = useQuery({
     queryKey: ["service", slug],
     queryFn: () => getServiceBySlug({ data: { slug } }),
@@ -113,6 +118,12 @@ function ServiceDetail() {
 
   const related = all
     .filter((s) => s.slug !== service.slug && s.category === service.category)
+    .slice(0, 3);
+  // Guides that mention one of this service's brands in their title/slug.
+  const guides = posts
+    .filter((p) =>
+      service.brands.some((b) => `${p.title} ${p.slug}`.toLowerCase().includes(b.toLowerCase())),
+    )
     .slice(0, 3);
   const phone = settings?.phone ?? "+1 (888) 702-8565";
   const telHref = `tel:${phone.replace(/[^+\d]/g, "")}`;
@@ -224,6 +235,27 @@ function ServiceDetail() {
               </Link>
             ))}
           </div>
+        </section>
+      ) : null}
+
+      {guides.length > 0 ? (
+        <section className="mx-auto max-w-7xl px-4 pb-16 md:px-8">
+          <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
+            Related <span className="text-accent">guides</span>
+          </h2>
+          <ul className="mt-6 grid gap-3 md:grid-cols-3">
+            {guides.map((g) => (
+              <li key={g.slug}>
+                <Link
+                  to="/post/$slug"
+                  params={{ slug: g.slug }}
+                  className="text-accent hover:underline"
+                >
+                  {g.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 

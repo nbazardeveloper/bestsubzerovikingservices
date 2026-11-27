@@ -12,6 +12,7 @@ const STATIC_ROUTES = [
   { path: "/", priority: "1.0", changefreq: "weekly" as const },
   { path: "/services", priority: "0.9", changefreq: "weekly" as const },
   { path: "/projects", priority: "0.8", changefreq: "weekly" as const },
+  { path: "/projects/gallery", priority: "0.6", changefreq: "monthly" as const },
   { path: "/service-area", priority: "0.8", changefreq: "monthly" as const },
   { path: "/about", priority: "0.7", changefreq: "monthly" as const },
   { path: "/reviews", priority: "0.7", changefreq: "monthly" as const },
@@ -26,11 +27,13 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         let services: { slug: string }[] = [];
-        let posts: { slug: string }[] = [];
+        let posts: { slug: string; published_at?: string }[] = [];
 
         if (DB_STUBBED) {
           services = mockServices.filter((s) => s.is_published).map((s) => ({ slug: s.slug }));
-          posts = mockBlogPosts.filter((p) => p.is_published).map((p) => ({ slug: p.slug }));
+          posts = mockBlogPosts
+            .filter((p) => p.is_published)
+            .map((p) => ({ slug: p.slug, published_at: p.published_at }));
         } else {
           // Prefer build-time VITE_ vars — they survive Cloudflare "Retry
           // build" runs, unlike plaintext runtime vars (see auth-middleware.ts).
@@ -42,7 +45,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           });
           const [{ data: svc }, { data: blog }] = await Promise.all([
             s.from("services").select("slug").eq("is_published", true),
-            s.from("blog_posts").select("slug").eq("is_published", true),
+            s.from("blog_posts").select("slug, published_at").eq("is_published", true),
           ]);
           services = svc ?? [];
           posts = blog ?? [];
@@ -66,6 +69,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           // already in STATIC_ROUTES above. Omitted entirely instead.
           ...posts.map((p) => ({
             loc: `/post/${p.slug}`,
+            lastmod: p.published_at?.slice(0, 10),
             priority: "0.6",
             changefreq: "monthly" as const,
           })),
@@ -76,7 +80,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
           ...urls.map(
             (u) =>
-              `  <url><loc>${BASE_URL}${u.loc}</loc><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`,
+              `  <url><loc>${BASE_URL}${u.loc}</loc>${"lastmod" in u && u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}<changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`,
           ),
           "</urlset>",
         ].join("\n");

@@ -22,6 +22,11 @@ export function absUrl(path: string): string {
  * "summary_large_image" card (set site-wide in __root.tsx) fails to render
  * — so every page needs at least this generic one.
  */
+/** Stable schema.org identifiers shared by every JSON-LD block on the site. */
+export const ORG_ID = absUrl("/#organization");
+export const ORG_NAME = SITE_NAME;
+export const ORG_LOGO = absUrl("/favicon-512.png");
+
 export const DEFAULT_OG_IMAGE = absUrl("/images/hero.webp");
 
 const TITLE_SUFFIXES = [

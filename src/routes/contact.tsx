@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { absUrl, DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { absUrl, DEFAULT_OG_IMAGE, ORG_ID } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { Phone, Mail, MessageCircle, MapPin, CalendarClock, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,8 @@ export const Route = createFileRoute("/contact")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "LocalBusiness",
+          "@id": ORG_ID,
+          url: absUrl("/contact"),
           name: "Best Sub-Zero & Viking Service",
           telephone: "+1-888-702-8565",
           email: "info@bestsubzerovikingservices.com",

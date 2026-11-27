@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { getBlogPostBySlug } from "@/lib/site.functions";
-import { buildTitle, buildMetaDescription, absUrl, DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { getBlogPostBySlug, listServices } from "@/lib/site.functions";
+import { buildTitle, buildMetaDescription, absUrl, DEFAULT_OG_IMAGE, ORG_ID } from "@/lib/seo";
 import { FinalCta } from "@/components/site/FinalCta";
 
 // A paragraph entry is treated as a subheading (not body copy) when it's
@@ -16,7 +16,8 @@ export const Route = createFileRoute("/post/$slug")({
   loader: async ({ params }) => {
     const post = await getBlogPostBySlug({ data: { slug: params.slug } });
     if (!post) throw notFound();
-    return { post };
+    const services = await listServices();
+    return { post, services };
   },
   head: ({ loaderData }) => {
     if (!loaderData?.post) {
@@ -42,18 +43,15 @@ export const Route = createFileRoute("/post/$slug")({
           children: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "BlogPosting",
+            "@id": `${absUrl(`/post/${post.slug}`)}#article`,
             headline: post.title,
             description,
             ...(post.hero_image ? { image: post.hero_image } : {}),
             datePublished: post.published_at,
             dateModified: post.published_at,
-            author: { "@type": "Organization", name: "Best Sub-Zero & Viking Service" },
-            publisher: {
-              "@type": "Organization",
-              name: "Best Sub-Zero & Viking Service",
-              logo: { "@type": "ImageObject", url: "/favicon.ico" },
-            },
-            mainEntityOfPage: { "@type": "WebPage", "@id": `/post/${post.slug}` },
+            author: { "@id": ORG_ID },
+            publisher: { "@id": ORG_ID },
+            mainEntityOfPage: { "@type": "WebPage", "@id": absUrl(`/post/${post.slug}`) },
           }),
         },
       ],
@@ -72,7 +70,12 @@ export const Route = createFileRoute("/post/$slug")({
 });
 
 function PostDetail() {
-  const { post } = Route.useLoaderData();
+  const { post, services } = Route.useLoaderData();
+  // Services for the brands this article is about (matched on title/slug).
+  const text = `${post.title} ${post.slug}`.toLowerCase();
+  const relatedServices = services
+    .filter((s) => s.brands.some((b) => text.includes(b.toLowerCase())))
+    .slice(0, 4);
 
   return (
     <div>
@@ -122,6 +125,25 @@ function PostDetail() {
           )}
         </div>
       </section>
+
+      {relatedServices.length > 0 ? (
+        <section className="mx-auto max-w-3xl px-4 pb-10 md:px-8">
+          <h2 className="text-xl font-semibold tracking-tight">Related repair services</h2>
+          <ul className="mt-4 space-y-2">
+            {relatedServices.map((s) => (
+              <li key={s.slug}>
+                <Link
+                  to="/services/$slug"
+                  params={{ slug: s.slug }}
+                  className="text-accent hover:underline"
+                >
+                  {s.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <FinalCta
         heading="Ready to book a diagnostic?"

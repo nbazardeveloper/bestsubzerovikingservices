@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { absUrl } from "@/lib/seo";
+import { absUrl, ORG_ID } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { Phone, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -155,6 +155,8 @@ export const Route = createFileRoute("/")({
           children: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "LocalBusiness",
+            "@id": ORG_ID,
+            url: absUrl("/"),
             name: "Best Sub-Zero & Viking Service",
             telephone: "+1-888-702-8565",
             email: "info@bestsubzerovikingservices.com",

@@ -98,8 +98,29 @@ function deferHydration(request: Request, response: Response): Response {
     .transform(response);
 }
 
+// Canonical host: https://bestsubzerovikingservices.com (no www). Any www or
+// plain-http request gets ONE 301 to the apex HTTPS URL with path and query
+// preserved. Localhost / workers.dev / preview hosts are left untouched.
+// Rollback: remove this function and its call below (or disable the same rule
+// at Cloudflare if it is moved there).
+const CANONICAL_HOST = "bestsubzerovikingservices.com";
+
+function canonicalHostRedirect(request: Request): Response | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const url = new URL(request.url);
+  const isWww = url.hostname === `www.${CANONICAL_HOST}`;
+  const isApexHttp = url.hostname === CANONICAL_HOST && url.protocol === "http:";
+  if (!isWww && !isApexHttp) return null;
+  url.protocol = "https:";
+  url.hostname = CANONICAL_HOST;
+  url.port = "";
+  return new Response(null, { status: 301, headers: { location: url.toString() } });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const hostRedirect = canonicalHostRedirect(request);
+    if (hostRedirect) return hostRedirect;
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

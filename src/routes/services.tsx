@@ -156,7 +156,15 @@ function ServicesPage() {
                       </Badge>
                     ))}
                   </div>
-                  <h2 className="mt-3 text-lg font-semibold">{s.title}</h2>
+                  <h2 className="mt-3 text-lg font-semibold">
+                    <Link
+                      to="/services/$slug"
+                      params={{ slug: s.slug }}
+                      className="hover:text-accent hover:underline"
+                    >
+                      {s.title}
+                    </Link>
+                  </h2>
                   <p className="mt-2 flex-1 text-sm text-muted-foreground">{s.short_description}</p>
                 </div>
                 <Link

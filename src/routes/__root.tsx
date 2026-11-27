@@ -17,6 +17,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { getSiteSettings } from "@/lib/site.functions";
 import { cn } from "@/lib/utils";
+import { absUrl, ORG_ID, ORG_LOGO } from "@/lib/seo";
 
 // Toasts (sonner) are only ever triggered by form submissions (lead form,
 // admin, auth) — never needed for the initial render of any page. Loading
@@ -159,6 +160,9 @@ else w.addEventListener("load",function(){setTimeout(run,4000);});
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
+          "@id": ORG_ID,
+          url: absUrl("/"),
+          logo: ORG_LOGO,
           name: "Best Sub-Zero & Viking Service",
           telephone: "+1-888-702-8565",
           email: "info@bestsubzerovikingservices.com",
